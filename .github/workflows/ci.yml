@@ -1,0 +1,43 @@
+###############################################################
+# Continuous Integration for automated testing and deployment #
+###############################################################
+
+# 1. Check out the repo
+# 2. Install UV
+# 3. Setup python 3.12
+# 4. Install dependencies using lock file
+# 5. Run tests with verbose output
+
+name: Continuous Integration
+
+run-name: ${{ github.actor }} is learning GitHub Actions
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+
+  test:
+    runs-on: ubuntu-latest
+
+    permissions: 
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.10.9"
+
+      - name: Install Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies from lock file
+        run: uv sync --locked
+
+      - name: Run tests
+        run: uv run --locked pytest -v
